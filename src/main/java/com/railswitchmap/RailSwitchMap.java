@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 
 /**
  * RailSwitch Map - shows Create: Steam 'n' Rails track switches on Xaero's World Map and
- * Minimap and lets the player switch them directly from the map.
+ * lets the player switch them directly from the map.
  *
  * <p>Common entry point: registered on both the physical client and a dedicated server.
  * Client-only wiring lives in {@code com.railswitchmap.client.RailSwitchMapClient}.</p>

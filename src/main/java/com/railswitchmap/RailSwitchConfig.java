@@ -32,7 +32,6 @@ public final class RailSwitchConfig {
 
     public static final class Client {
         public final ModConfigSpec.BooleanValue showOnWorldMap;
-        public final ModConfigSpec.BooleanValue showOnMinimap;
         public final ModConfigSpec.BooleanValue showRemembered;
         public final ModConfigSpec.DoubleValue iconScale;
 
@@ -41,14 +40,11 @@ public final class RailSwitchConfig {
             showOnWorldMap = builder
                     .comment("Show track switch icons on Xaero's World Map.")
                     .define("showOnWorldMap", true);
-            showOnMinimap = builder
-                    .comment("Show track switch icons on Xaero's Minimap.")
-                    .define("showOnMinimap", true);
             showRemembered = builder
                     .comment("Keep showing switches whose chunks are not loaded, using their last known state.")
                     .define("showRemembered", true);
             iconScale = builder
-                    .comment("Scale of the switch icons. 1.0 = 48x48 GUI pixels on the world map (24x24 on the minimap).")
+                    .comment("Scale of the switch icons. 1.0 = 48x48 GUI pixels.")
                     .defineInRange("iconScale", 1.0, 0.5, 3.0);
             builder.pop();
         }

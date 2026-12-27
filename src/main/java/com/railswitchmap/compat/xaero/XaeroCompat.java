@@ -5,11 +5,10 @@ import net.neoforged.fml.ModList;
 
 /**
  * Entry point for all Xaero-specific code. Xaero classes are only touched from the dedicated
- * integration classes, and only when the corresponding mod is actually installed.
+ * integration classes, and only when Xaero's World Map is actually installed.
  */
 public final class XaeroCompat {
     private static final boolean HAS_WORLDMAP = ModList.get().isLoaded("xaeroworldmap");
-    private static final boolean HAS_MINIMAP = ModList.get().isLoaded("xaerominimap");
 
     private XaeroCompat() {
     }
@@ -20,9 +19,6 @@ public final class XaeroCompat {
         }
         if (HAS_WORLDMAP) {
             WorldMapIntegration.tick(mc);
-        }
-        if (HAS_MINIMAP) {
-            MinimapIntegration.tick(mc);
         }
     }
 }

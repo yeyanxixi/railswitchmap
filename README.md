@@ -1,9 +1,9 @@
 # RailSwitch Map · 转辙地图
 
 适用于 **Minecraft 1.21.1 / NeoForge 21.1.228+** 的客户端辅助模组。基于
-**机械动力：汽鸣铁道（Create: Steam 'n' Rails）** 与 **Xaero 的小地图 / 世界地图**：
+**机械动力：汽鸣铁道（Create: Steam 'n' Rails）** 与 **Xaero 的世界地图**：
 
-1. 在 Xaero 小地图与世界地图上显示所有已知的 **转辙器（Track Switch）** 图标；
+1. 在 Xaero 的世界地图（默认按 `M` 打开的界面）上显示所有已知的 **转辙器（Track Switch）** 图标；
 2. 直接在地图上切换转辙器方向 —— 手感与原模组一致：**左键 = 向右切换（对应游戏内右键）**，
    **Shift + 左键 = 向左切换（对应游戏内潜行 + 右键）**；**右键图标** 还会弹出 Xaero 原生菜单，
    可查看当前方向并直接选择 直行 / 向左 / 向右。
@@ -16,7 +16,7 @@
 
 ### 地图图标
 
-图标为 32×32 像素的手绘圆徽章（默认世界地图 48 GUI 像素、小地图 24 GUI 像素），形状与游戏内转辙器 HUD 图标对应：
+图标为 32×32 像素的手绘圆徽章（默认在世界地图上画 48 GUI 像素），形状与游戏内转辙器 HUD 图标对应：
 
 | 外观 | 含义 |
 | --- | --- |
@@ -26,11 +26,10 @@
 | 只画两条岔道 | 双型岔道（左右）/ 双向岔道（左直、右直）——和官方遮盖模型一致，没有的岔道不会画出来 |
 | 整体变灰 + 右下角小锁 | 被红石信号锁定（此时无法切换）；变灰的图标仍保留当前方向，只是去色压暗 |
 
-- **世界地图**：显示当前维度里所有 *已发现* 的转辙器。离开后区块卸载，图标仍以最后已知状态保留
-  （可在客户端配置里关闭 `showRemembered`），重新靠近时自动刷新为实际状态。
-- **小地图**：实时显示周围已加载区块中的转辙器图标。
-- 两个地图分别可选：只装 Xaero 小地图或只装 Xaero 世界地图都能正常工作；都没装时模组不会崩溃，
-  只是没有地图显示。
+- 只在 **世界地图** 上显示（不会出现在 Xaero 小地图的 HUD 上）：显示当前维度里所有 *已发现* 的转辙器。
+  离开后区块卸载，图标仍以最后已知状态保留（可在客户端配置里关闭 `showRemembered`），
+  重新靠近时自动刷新为实际状态。
+- 未安装 Xaero 世界地图时模组不会崩溃，只是没有地图显示。
 
 ### 地图上切换方向
 
@@ -51,7 +50,7 @@
 
 | 场景 | 需要安装模组的一侧 |
 | --- | --- |
-| 仅显示图标（小地图 / 世界地图） | 仅客户端 |
+| 仅显示图标（世界地图） | 仅客户端 |
 | 从地图切换方向 | 客户端 **和** 服务端 |
 
 - 服务端未安装本模组时，点击图标只会提示“此服务器未安装 RailSwitch Map”，不会发送任何非法数据包。
@@ -69,15 +68,14 @@
 | NeoForge | 21.1.228 及以上（开发时使用 21.1.268） | |
 | 机械动力 Create | 6.0.10（`[6.0.10,6.1.0)`） | 必需 |
 | 机械动力：汽鸣铁道 | 1.8.2（`[1.8.0,)`） | 必需，`railways` |
-| Xaero's Minimap | 26.6.0+（开发时使用 26.6.0） | 可选 |
-| Xaero's World Map | 1.47.0+（开发时使用 1.47.0） | 可选 |
+| Xaero's World Map | 1.47.0+（开发时使用 1.47.0） | 可选（不装则无图标显示） |
 
 Java 21。
 
 ## 安装
 
 把构建得到的 `railswitchmap-1.0.0.jar` 放入实例的 `mods/` 目录，与 Create、Steam 'n' Rails、
-Xaero 地图模组一起加载即可。
+Xaero's World Map 一起加载即可；Xaero's Minimap 可装可不装，本模组不会往小地图上画东西。
 
 ## 配置
 
@@ -89,9 +87,8 @@ Xaero 地图模组一起加载即可。
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
 | `showOnWorldMap` | `true` | 在世界地图显示转辙器图标 |
-| `showOnMinimap` | `true` | 在小地图显示转辙器图标 |
 | `showRemembered` | `true` | 区块卸载后仍显示已发现的转辙器（最后已知状态） |
-| `iconScale` | `1.0` | 图标缩放（1.0 = 世界地图 48×48、小地图 24×24 GUI 像素），范围 0.5 – 3.0 |
+| `iconScale` | `1.0` | 图标缩放（1.0 = 48×48 GUI 像素），范围 0.5 – 3.0 |
 
 **服务端 `[toggling]`**
 
@@ -125,7 +122,7 @@ Xaero 地图模组一起加载即可。
 
 - Create / Ponder / Flywheel：`https://maven.createmod.net`
 - Registrate：`https://mvn.devos.one/snapshots`
-- Steam 'n' Rails、Xaero's Minimap、Xaero's World Map：`https://api.modrinth.com/maven`
+- Steam 'n' Rails、Xaero's World Map：`https://api.modrinth.com/maven`
 - Minecraft 依赖库：Maven Central + `libraries.minecraft.net`（由 NeoForge 工具自动配置）
 
 ### 国内网络
@@ -160,8 +157,6 @@ Xaero 地图模组一起加载即可。
   - 世界地图：实现 Xaero 的 `MapElementRenderProvider / MapElementRenderer / MapElementReader`
     三件套，并通过 `WorldMap.mapElementRenderHandler#add` 在运行时注册；右键菜单复用 Xaero 的
     `RightClickOption`。
-  - 小地图：实现 `MinimapElementRenderer` 等接口，注册到
-    `HudMod.INSTANCE.getMinimap().getOverMapRendererHandler()`。
   - 图标：512×512 图集 `assets/railswitchmap/textures/gui/switch_icons.png`，32×32 格子，含 4 种岔道形状 ×
     当前方向（共 9 个字形）× 安山岩/黄铜两种徽章，以及对应的两组去色锁定版 + 锁定小锁（由
     `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
@@ -173,7 +168,6 @@ Xaero 地图模组一起加载即可。
 
 - 未加载区块中的转辙器只能显示 *最后已知* 状态；被黄铜（自动）转辙器被列车自动扳动后，
   直到你再次靠近该区块才会刷新。
-- 小地图上超出小地图可视范围的转辙器图标不会贴在边缘显示。
 - 图标不随转辙器朝向旋转，“向左 / 向右” 与汽鸣铁道 HUD 中的定义一致（相对轨道前进方向）。
 - 载具 / 蓝图中的转辙器不在地图上显示（只有世界中的真实方块才会）。
 

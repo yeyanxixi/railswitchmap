@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Shared constants for drawing switch markers on Xaero's maps.
+ * Shared constants for drawing switch markers on Xaero's World Map.
  *
  * <p>The atlas is a 512x512 texture of 32x32 cells (see {@code tools/generate_icons.py}).
  * Columns 0-8 hold the switch glyphs, mirroring the in-game track switch overlay: the four
@@ -27,8 +27,6 @@ public final class XaeroIcons {
 
     /** Icon size on the world map at {@code iconScale = 1.0}: 32 px cell * 1.5 = 48 GUI pixels. */
     public static final float WORLD_SCALE = 1.5F;
-    /** Icon size on the minimap at {@code iconScale = 1.0}: 32 px cell * 0.75 = 24 GUI pixels. */
-    public static final float MINIMAP_SCALE = 0.75F;
 
     private XaeroIcons() {
     }

@@ -27,7 +27,7 @@ repositories {
         name = 'devos'
         url = 'https://mvn.devos.one/snapshots'
     }
-    // Create: Steam 'n' Rails, Xaero's Minimap and Xaero's World Map
+    // Create: Steam 'n' Rails and Xaero's World Map
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
@@ -73,7 +73,6 @@ dependencies {
         transitive = false
     }
     compileOnly "maven.modrinth:create-steam-n-rails:${steam_rails_version}"
-    compileOnly "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
     compileOnly "maven.modrinth:xaeros-world-map:${xaero_worldmap_version}"
 
     // If you want `gradlew runClient` to load these mods (for example through a
