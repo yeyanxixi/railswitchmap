@@ -1,0 +1,66 @@
+// Optional Gradle init script for building behind networks where
+// maven.neoforged.net / libraries.minecraft.net are slow or unreachable
+// (for example mainland China).
+//
+// Usage:
+//     ./gradlew -I gradle/mirror.init.gradle build
+//
+// It only rewrites repository URLs; nothing in the build script changes.
+// * maven.neoforged.net/releases is replaced by the BMCLAPI mirror,
+// * libraries.minecraft.net is replaced by the BMCLAPI mirror as well,
+// * the tiny `mojang-meta` repository (which only hosts the `minecraft-dependencies`
+//   library list) and a few artifacts missing from the mirror are served from
+//   gradle/local-mirror/m2.
+
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def MIRROR = 'https://bmclapi2.bangbang93.com/maven/'
+
+def initFile = gradle.startParameter.initScripts.find { it.name == 'mirror.init.gradle' }
+def localM2 = initFile != null ? new File(initFile.parentFile, 'local-mirror/m2').toURI() : null
+
+gradle.allprojects { project ->
+    if (localM2 != null) {
+        def localRepo = project.repositories.maven { repo ->
+            repo.name = 'RailSwitchMap Local Mirror'
+            repo.url = localM2
+        }
+        project.repositories.remove(localRepo)
+        project.repositories.addFirst(localRepo)
+    }
+
+    project.repositories.all { repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.startsWith('https://maven.neoforged.net/releases')) {
+                repo.url = MIRROR
+                repo.content {
+                    includeGroupByRegex 'net\\.neoforged.*'
+                    includeGroupByRegex 'cpw\\.mods'
+                    includeGroup 'net.minecraftforge'
+                    includeGroup 'com.mojang'
+                    includeGroup 'net.minecraft'
+                    includeGroup 'org.lwjgl'
+                    includeGroup 'org.spongepowered'
+                    includeGroup 'io.github.llamalad7'
+                }
+            } else if (url.startsWith('https://maven.neoforged.net/mojang-meta')) {
+                if (localM2 != null) {
+                    repo.url = localM2
+                }
+            } else if (url.startsWith('https://libraries.minecraft.net')) {
+                repo.url = MIRROR
+                repo.content {
+                    includeGroup 'com.mojang'
+                    includeGroup 'net.minecraft'
+                    includeGroup 'org.lwjgl'
+                    includeGroup 'org.lwjgl.lwjgl'
+                    includeGroup 'ca.weblite'
+                    includeGroup 'com.paulscode'
+                    includeGroup 'net.java.dev.jna'
+                    includeGroup 'tv.twitch'
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,138 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.neoforged.fancymodloader",
+    "module": "earlydisplay",
+    "version": "4.0.45",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.8"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "earlydisplay-4.0.45.jar",
+          "url": "earlydisplay-4.0.45.jar",
+          "size": 261718,
+          "sha512": "42297d1743572ad5398d6f0d3dcb3dd29ae80afc1aee585e32957e9d47583ef7d755344b6e8f57a5281b684dda978856f38d67fa7cdac16061aa7a3557cc256b",
+          "sha256": "96922d7589000af7550f42d437f05676eea6b9708823e47c78e882560746042e",
+          "sha1": "cb2afcf15672180eca1c49b1c9b1208951ef322e",
+          "md5": "7646fcabfb8a5f608361f03b8d68dddb"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.neoforged.fancymodloader",
+          "module": "loader",
+          "version": {
+            "requires": "4.0.45"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl",
+          "version": {
+            "requires": "3.3.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-glfw",
+          "version": {
+            "requires": "3.3.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-opengl",
+          "version": {
+            "requires": "3.3.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-stb",
+          "version": {
+            "requires": "3.3.1"
+          }
+        },
+        {
+          "group": "org.lwjgl",
+          "module": "lwjgl-tinyfd",
+          "version": {
+            "requires": "3.3.1"
+          }
+        },
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "1.8.0-beta4"
+          }
+        },
+        {
+          "group": "net.sf.jopt-simple",
+          "module": "jopt-simple",
+          "version": {
+            "requires": "5.0.4"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "earlydisplay-4.0.45.jar",
+          "url": "earlydisplay-4.0.45.jar",
+          "size": 261718,
+          "sha512": "42297d1743572ad5398d6f0d3dcb3dd29ae80afc1aee585e32957e9d47583ef7d755344b6e8f57a5281b684dda978856f38d67fa7cdac16061aa7a3557cc256b",
+          "sha256": "96922d7589000af7550f42d437f05676eea6b9708823e47c78e882560746042e",
+          "sha1": "cb2afcf15672180eca1c49b1c9b1208951ef322e",
+          "md5": "7646fcabfb8a5f608361f03b8d68dddb"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "earlydisplay-4.0.45-sources.jar",
+          "url": "earlydisplay-4.0.45-sources.jar",
+          "size": 229835,
+          "sha512": "35abe7c34a39d262bda726f72b0cf4c0aece4e36acfbd96ea3f690ee934bdf2909d0b7893f3846b998f58ca5419984adcd0a7e8100cfafb6b149407c67a72d5b",
+          "sha256": "de892b6905d2563656d53031802b76c41aa5ded225dfa9c6640cf11e8c54656c",
+          "sha1": "5ad70d26b58d458b38b67c1009faa05b924ab5ac",
+          "md5": "20b9c0f122d94daed3acf535caf4e92a"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "com.railswitchmap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.railswitchmap.mixin.RailSwitchMapMixinPlugin",
+  "client": [
+    "GuiMapLeftClickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
