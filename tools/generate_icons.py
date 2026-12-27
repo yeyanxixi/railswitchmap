@@ -3,8 +3,9 @@
 
 Outputs (relative to the project root):
   src/main/resources/assets/railswitchmap/textures/gui/switch_icons.png   512x512 atlas
-  src/main/resources/icon.png                                            128x128 mod logo
 Pass --preview to additionally write build/icon_preview.png (2x upscaled atlas).
+
+The mod logo (`icon.png`) is drawn separately by tools/generate_logo.py.
 
 The atlas is a 512x512 sheet of 32x32 cells (pure standard library, no Pillow):
 
@@ -36,7 +37,6 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src", "main", "resources")
 ATLAS_PATH = os.path.join(RES, "assets", "railswitchmap", "textures", "gui", "switch_icons.png")
-LOGO_PATH = os.path.join(RES, "icon.png")
 
 CELL = 32
 SHEET = 512  # 16 cells of 32 px per row (only the first 10 columns are used)
@@ -315,33 +315,6 @@ def build_atlas():
     return sheet
 
 
-def build_logo():
-    """128x128 logo: brass 3-way switch (straight active) on a dark rounded square."""
-    cell = glyph_cell("brass", "SLR", "S")
-    size = 128
-    sheet = [[hex_rgba("#232a2f") for _ in range(size)] for _ in range(size)]
-    radius = 18
-    for y in range(size):
-        for x in range(size):
-            cx = min(max(x, radius), size - 1 - radius)
-            cy = min(max(y, radius), size - 1 - radius)
-            if (x - cx) ** 2 + (y - cy) ** 2 > radius * radius:
-                sheet[y][x] = TRANSPARENT
-            elif x < 3 or y < 3 or x >= size - 3 or y >= size - 3:
-                sheet[y][x] = hex_rgba("#3e4a52")
-    scale = 3
-    offset = (size - CELL * scale) // 2
-    for y in range(CELL):
-        for x in range(CELL):
-            px = cell[y][x]
-            if px[3] == 0:
-                continue
-            for sy in range(scale):
-                for sx in range(scale):
-                    sheet[offset + y * scale + sy][offset + x * scale + sx] = px
-    return sheet
-
-
 def build_preview(atlas):
     """2x upscaled view of the used cells (10 columns x 4 rows)."""
     scale = 2
@@ -367,13 +340,11 @@ def build_preview(atlas):
 def main():
     atlas = build_atlas()
     write_png(ATLAS_PATH, atlas)
-    write_png(LOGO_PATH, build_logo())
     if "--preview" in sys.argv:
         preview = os.path.join(ROOT, "build", "icon_preview.png")
         write_png(preview, build_preview(atlas))
         print("wrote", preview)
     print("wrote", ATLAS_PATH)
-    print("wrote", LOGO_PATH)
 
 
 if __name__ == "__main__":

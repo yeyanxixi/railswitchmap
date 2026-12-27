@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/your-name/railswitchmap/issues"
+issueTrackerURL = "https://github.com/yeyanxixi/railswitchmap/issues"
 
 [[mods]]
 modId = "${mod_id}"

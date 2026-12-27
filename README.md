@@ -1,13 +1,22 @@
 # RailSwitch Map · 转辙地图
 
-适用于 **Minecraft 1.21.1 / NeoForge 21.1.228+** 的客户端辅助模组。基于
-**机械动力：汽鸣铁道（Create: Steam 'n' Rails）** 与 **Xaero 的世界地图**：
+<img src="src/main/resources/icon.png" width="120" align="right" alt="RailSwitch Map 图标">
 
-1. 在 Xaero 的世界地图（默认按 `M` 打开的界面）上显示所有已知的 **转辙器（Track Switch）** 图标；
-2. 直接在地图上切换转辙器方向 —— 手感与原模组一致：**左键 = 向右切换（对应游戏内右键）**，
-   **Shift + 左键 = 向左切换（对应游戏内潜行 + 右键）**；**右键图标** 还会弹出 Xaero 原生菜单，
-   可查看当前方向并直接选择 直行 / 向左 / 向右。
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-3C8527?style=flat-square)](https://www.minecraft.net/)
+[![NeoForge](https://img.shields.io/badge/NeoForge-21.1.228%2B-E16A2B?style=flat-square)](https://neoforged.net/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-yeyanxixi-181717?style=flat-square&logo=github)](https://github.com/yeyanxixi/railswitchmap)
 
+**在 Xaero 的世界地图上直接看见并扳动「机械动力：汽鸣铁道」的转辙器。**
+
+RailSwitch Map 是一个面向 **Minecraft 1.21.1 / NeoForge** 的轻量客户端辅助模组。它把 **机械动力：汽鸣铁道（Create: Steam 'n' Rails）** 的转辙器（Track Switch）搬上了 **Xaero's World Map**：不用再跑到道岔跟前，打开地图就能看清每个转辙器的岔道形状、当前开通方向和红石锁定状态，点一下图标就能像亲手扳动一样切换方向——对大型铁路网、远程调度和多人联机尤其省事。
+
+- **地图上看得见**：转辙器以手绘像素徽章显示，灰色是安山岩（手动）、金色是黄铜（自动）；岔道形状、当前开通方向、可用岔道、红石锁定一眼可辨。
+- **地图上扳得动**：`左键` = 向右切换（等同游戏内右键），`Shift + 左键` = 向左切换（等同潜行 + 右键）；`右键` 弹出 Xaero 原生菜单，可直接指定直行 / 向左 / 向右，转辙器没有的方向和锁定状态都会自动置灰。
+- **和原版一样可靠**：服务端直接调用汽鸣铁道自己的状态机，不绕过锁定、不产生额外冷却或不同步；多人服不装也能看图标，装了才能远程切换，并可配置开关、最大距离和权限校验。
+- **只在你需要的地方出现**：仅绘制在按 `M` 打开的世界地图上，不干扰小地图 HUD；每个世界的转辙器状态单独缓存，离开后仍保留最后已知状态。
+
+> 本项目与 Create、Create: Steam 'n' Rails、Xaero's World Map 的开发者无关，也不是官方附属模组。
 > This project is not affiliated with Create, Create: Steam 'n' Rails or Xaero's maps.
 
 ---
@@ -70,7 +79,7 @@
 | 机械动力：汽鸣铁道 | 1.8.2（`[1.8.0,)`） | 必需，`railways` |
 | Xaero's World Map | 1.47.0+（开发时使用 1.47.0） | 可选（不装则无图标显示） |
 
-Java 21。
+Java 21。图标资源已随仓库提交，普通构建不需要 Python；只有想重新生成资源时才需要运行 `tools/` 下的脚本。
 
 ## 安装
 
@@ -99,12 +108,18 @@ Xaero's World Map 一起加载即可；Xaero's Minimap 可装可不装，本模�
 
 ---
 
-## 发布到 GitHub 前
+## 项目地址与发布
 
-- 把 `gradle.properties` 中的 `mod_authors`、`mod_group_id` 改成你自己的信息；
-- 把 `src/main/templates/META-INF/neoforge.mods.toml` 中的 `issueTrackerURL`
-  （当前是占位地址 `https://github.com/your-name/railswitchmap/issues`）改成真实仓库地址；
-- 推送到 GitHub 后，`.github/workflows/build.yml` 会在每次 push 时自动构建并把 jar 作为 artifact 上传。
+- 仓库：<https://github.com/yeyanxixi/railswitchmap>
+- 问题反馈：<https://github.com/yeyanxixi/railswitchmap/issues>
+
+```bash
+git remote add origin https://github.com/yeyanxixi/railswitchmap.git
+git push -u origin main
+```
+
+每次 push 后，`.github/workflows/build.yml` 会自动构建并把 jar 作为 artifact 上传；
+正式发布时在 GitHub 的 **Releases** 页面打标签并上传 `build/libs/railswitchmap-1.0.0.jar` 即可。
 
 ---
 
@@ -160,6 +175,9 @@ Xaero's World Map 一起加载即可；Xaero's Minimap 可装可不装，本模�
   - 图标：512×512 图集 `assets/railswitchmap/textures/gui/switch_icons.png`，32×32 格子，含 4 种岔道形状 ×
     当前方向（共 9 个字形）× 安山岩/黄铜两种徽章，以及对应的两组去色锁定版 + 锁定小锁（由
     `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
+- `tools/generate_logo.py`：用 Pillow 绘制模组图标 `src/main/resources/icon.png`（256×256），
+  创意 = 机械动力的安山岩机壳 + 黄铜齿轮底座、汽鸣铁道的道岔线路（白色为当前开通方向、灰色为未开通岔道）、
+  Xaero 世界地图的地形网格与红色路径点图钉。
 - `com.railswitchmap.mixin.GuiMapLeftClickMixin`：Xaero 的元素 API 只把右键事件派发给元素，
   左键点击切换因此通过一个极小的 `@Inject`（注入 `GuiMap#mapClicked` 的 HEAD，仅处理左键）
   实现；当未安装世界地图时，mixin 插件 `RailSwitchMapMixinPlugin` 会跳过应用。
@@ -171,6 +189,12 @@ Xaero's World Map 一起加载即可；Xaero's Minimap 可装可不装，本模�
 - 图标不随转辙器朝向旋转，“向左 / 向右” 与汽鸣铁道 HUD 中的定义一致（相对轨道前进方向）。
 - 载具 / 蓝图中的转辙器不在地图上显示（只有世界中的真实方块才会）。
 
+## 致谢
+
+- [Create](https://github.com/Creators-of-Create/Create) 与 [Create: Steam 'n' Rails](https://github.com/Layers-of-Railways/Railway)：转辙器方块、模型与状态机；
+- [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map)：地图元素 API 与界面；
+- 以及所有在 GitHub 上提交 Issue、反馈建议的玩家。
+
 ## 许可
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 yeyanxixi
