@@ -1,7 +1,9 @@
 package com.railswitchmap.compat.xaero;
 
+import com.railswitchmap.RailSwitchConfig;
 import com.railswitchmap.client.SwitchActions;
 import com.railswitchmap.network.ToggleSwitchPayload;
+import com.railswitchmap.switchdata.SwitchDirection;
 import com.railswitchmap.switchdata.SwitchMarker;
 import java.util.ArrayList;
 import net.minecraft.ChatFormatting;
@@ -47,7 +49,8 @@ public final class SwitchWorldReader extends MapElementReader<SwitchMarker, Swit
     }
 
     private static int halfBox() {
-        return (int) Math.ceil(8.0 * com.railswitchmap.RailSwitchConfig.CLIENT.iconScale.get()) + 2;
+        double size = XaeroIcons.CELL * RailSwitchConfig.CLIENT.iconScale.get() * XaeroIcons.WORLD_SCALE;
+        return (int) Math.ceil(size / 2.0) + 3;
     }
 
     @Override
@@ -153,24 +156,57 @@ public final class SwitchWorldReader extends MapElementReader<SwitchMarker, Swit
             }
         });
 
-        addToggleOption(options, element, target, "railswitchmap.menu.cycle_right", ToggleSwitchPayload.Action.CYCLE_RIGHT);
-        addToggleOption(options, element, target, "railswitchmap.menu.cycle_left", ToggleSwitchPayload.Action.CYCLE_LEFT);
-        addToggleOption(options, element, target, "railswitchmap.menu.set_straight", ToggleSwitchPayload.Action.SET_STRAIGHT);
-        addToggleOption(options, element, target, "railswitchmap.menu.set_left", ToggleSwitchPayload.Action.SET_LEFT);
-        addToggleOption(options, element, target, "railswitchmap.menu.set_right", ToggleSwitchPayload.Action.SET_RIGHT);
+        // Which exits this switch actually has.
+        final String exitsLine = Component.translatable("railswitchmap.menu.exits", exitsText(element)).getString();
+        options.add(new RightClickOption(exitsLine, Style.EMPTY.withColor(ChatFormatting.GRAY), options.size(), target) {
+            @Override
+            public void onAction(Screen screen) {
+            }
+        });
+
+        // Cycling mirrors the in-world right click / shift + right click and always picks the next
+        // existing exit, so it stays available as long as the switch is not locked.
+        addToggleOption(options, element, target, "railswitchmap.menu.cycle_right",
+                ToggleSwitchPayload.Action.CYCLE_RIGHT, null);
+        addToggleOption(options, element, target, "railswitchmap.menu.cycle_left",
+                ToggleSwitchPayload.Action.CYCLE_LEFT, null);
+        // Direct routes are greyed out (inactive) when the switch has no such exit or is locked.
+        addToggleOption(options, element, target, "railswitchmap.menu.set_straight",
+                ToggleSwitchPayload.Action.SET_STRAIGHT, SwitchDirection.STRAIGHT);
+        addToggleOption(options, element, target, "railswitchmap.menu.set_left",
+                ToggleSwitchPayload.Action.SET_LEFT, SwitchDirection.LEFT);
+        addToggleOption(options, element, target, "railswitchmap.menu.set_right",
+                ToggleSwitchPayload.Action.SET_RIGHT, SwitchDirection.RIGHT);
         return options;
+    }
+
+    /** "Straight / Left / Right" listing only the exits the switch actually has. */
+    private static String exitsText(SwitchMarker element) {
+        StringBuilder builder = new StringBuilder();
+        for (SwitchDirection direction : SwitchDirection.values()) {
+            if (!element.hasExit(direction)) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append(" / ");
+            }
+            builder.append(direction.displayName().getString());
+        }
+        return builder.length() == 0 ? "-" : builder.toString();
     }
 
     private static void addToggleOption(ArrayList<RightClickOption> options, final SwitchMarker element,
                                         IRightClickableElement target, String translationKey,
-                                        final ToggleSwitchPayload.Action action) {
+                                        final ToggleSwitchPayload.Action action,
+                                        SwitchDirection requiredExit) {
         RightClickOption option = new RightClickOption(translationKey, options.size(), target) {
             @Override
             public void onAction(Screen screen) {
                 SwitchActions.requestToggle(element, action);
             }
         };
-        if (element.locked) {
+        boolean available = !element.locked && (requiredExit == null || element.hasExit(requiredExit));
+        if (!available) {
             option.setActive(false);
         }
         options.add(option);

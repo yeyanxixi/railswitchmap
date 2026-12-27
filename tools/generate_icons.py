@@ -2,17 +2,28 @@
 """Generates the RailSwitch Map icon assets.
 
 Outputs (relative to the project root):
-  src/main/resources/assets/railswitchmap/textures/gui/switch_icons.png   64x64 atlas
+  src/main/resources/assets/railswitchmap/textures/gui/switch_icons.png   512x512 atlas
   src/main/resources/icon.png                                            128x128 mod logo
-Pass --preview to additionally write build/icon_preview.png (8x upscaled atlas).
+Pass --preview to additionally write build/icon_preview.png (2x upscaled atlas).
 
-The atlas is a 64x64 sheet of 16x16 cells:
-  columns 0..2 : switch with the straight / left / right route selected
-  row 0        : andesite (manual) switch
-  row 1        : brass (automatic) switch
-  cell (3, 0)  : padlock overlay for switches locked by redstone
+The atlas is a 512x512 sheet of 32x32 cells (pure standard library, no Pillow):
 
-Pure standard library (no Pillow required).
+  column 0 : 3-way switch (straight + left + right), straight route active
+  column 1 : 3-way switch, left route active
+  column 2 : 3-way switch, right route active
+  column 3 : left + straight switch, straight route active
+  column 4 : left + straight switch, left route active
+  column 5 : right + straight switch, straight route active
+  column 6 : right + straight switch, right route active
+  column 7 : left + right switch, left route active
+  column 8 : left + right switch, right route active
+  column 9 : padlock overlay shown on switches locked by redstone
+  row 0    : andesite (manual) switch badge
+  row 1    : brass (automatic) switch badge
+
+The four switch shapes mirror the in-game track switch overlay (3-way, left/right,
+left/straight, right/straight); the active route is drawn bright and the unused
+branches are drawn dimmed, just like the official HUD icons.
 """
 
 import os
@@ -25,6 +36,9 @@ RES = os.path.join(ROOT, "src", "main", "resources")
 ATLAS_PATH = os.path.join(RES, "assets", "railswitchmap", "textures", "gui", "switch_icons.png")
 LOGO_PATH = os.path.join(RES, "icon.png")
 
+CELL = 32
+SHEET = 512  # 16 cells of 32 px per row (only the first 10 columns are used)
+
 TRANSPARENT = (0, 0, 0, 0)
 
 
@@ -33,176 +47,209 @@ def hex_rgba(value, alpha=255):
     return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16), alpha)
 
 
-OUTLINE = hex_rgba("#1d2124")
+OUTLINE = hex_rgba("#1b1f22")
 ACTIVE = hex_rgba("#ffffff")
-ACTIVE_SHADE = hex_rgba("#cfd4d8")
-INACTIVE = hex_rgba("#565d63")
-INACTIVE_SHADE = hex_rgba("#434a4f")
+INACTIVE = hex_rgba("#a9b3b9")
+GLYPH_HALO = hex_rgba("#1c2226")
 
 PALETTES = {
     # row 0: andesite (stone grey)
     "andesite": {
-        "light": hex_rgba("#a7aeb3"),
-        "mid": hex_rgba("#868d92"),
-        "dark": hex_rgba("#666c71"),
-        "rim": hex_rgba("#c6cccf"),
+        "light": hex_rgba("#a9b2b8"),
+        "mid": hex_rgba("#858e94"),
+        "dark": hex_rgba("#626a70"),
+        "rim": hex_rgba("#c6cdd1"),
     },
     # row 1: brass (warm gold)
     "brass": {
-        "light": hex_rgba("#f0c25c"),
-        "mid": hex_rgba("#d29a34"),
-        "dark": hex_rgba("#a5761f"),
+        "light": hex_rgba("#efc25b"),
+        "mid": hex_rgba("#d09a34"),
+        "dark": hex_rgba("#a1721e"),
         "rim": hex_rgba("#ffe08f"),
     },
 }
 
+# Glyph definitions: which branches exist, and which one is highlighted.
+GLYPHS = [
+    ("SLR", "S"),  # 0: 3-way, straight
+    ("SLR", "L"),  # 1: 3-way, left
+    ("SLR", "R"),  # 2: 3-way, right
+    ("LS", "S"),   # 3: left + straight, straight
+    ("LS", "L"),   # 4: left + straight, left
+    ("RS", "S"),   # 5: right + straight, straight
+    ("RS", "R"),   # 6: right + straight, right
+    ("LR", "L"),   # 7: left + right, left
+    ("LR", "R"),   # 8: left + right, right
+]
+LOCK_COLUMN = 9
+
 
 def new_cell():
-    return [[TRANSPARENT for _ in range(16)] for _ in range(16)]
+    return [[TRANSPARENT for _ in range(CELL)] for _ in range(CELL)]
 
 
 def put(cell, x, y, color):
-    if 0 <= x < 16 and 0 <= y < 16:
+    if 0 <= x < CELL and 0 <= y < CELL:
         cell[y][x] = color
 
 
-def get(cell, x, y):
-    if 0 <= x < 16 and 0 <= y < 16:
-        return cell[y][x]
-    return TRANSPARENT
-
-
 def draw_badge(cell, palette):
-    """A 14x14 round badge centred in the 16x16 cell."""
-    for y in range(1, 15):
-        for x in range(1, 15):
-            dx = x - 7.5
-            dy = y - 7.5
+    """Round badge centred in the cell with a dark outline."""
+    center = (CELL - 1) / 2.0
+    for y in range(CELL):
+        for x in range(CELL):
+            dx = x - center
+            dy = y - center
             dist = (dx * dx + dy * dy) ** 0.5
-            if dist > 7.1:
+            if dist > 14.4:
                 continue
-            if dist > 6.1:
+            if dist > 12.6:
                 put(cell, x, y, OUTLINE)
-            elif dy < -3.2 and dist < 5.9:
+            elif dy < -6.4 and dist < 12.2:
                 put(cell, x, y, palette["light"])
-            elif dy > 2.6:
+            elif dy > 5.2:
                 put(cell, x, y, palette["dark"])
-            elif dx + dy < -4.0:
+            elif dx + dy < -8.0:
                 put(cell, x, y, palette["rim"])
             else:
                 put(cell, x, y, palette["mid"])
 
 
-def draw_thick_line(cell, x0, y0, x1, y1, color, shade=None):
-    """Bresenham line with a 2 pixel brush (extending towards +x/+y)."""
-    points = []
-    dx = abs(x1 - x0)
-    dy = -abs(y1 - y0)
-    sx = 1 if x0 < x1 else -1
-    sy = 1 if y0 < y1 else -1
-    err = dx + dy
-    x, y = x0, y0
-    while True:
-        points.append((x, y))
-        if x == x1 and y == y1:
-            break
-        e2 = 2 * err
-        if e2 >= dy:
-            err += dy
-            x += sx
-        if e2 <= dx:
-            err += dx
-            y += sy
-    for (px, py) in points:
-        for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            put(cell, px + ox, py + oy, color)
-    if shade is not None:
-        for (px, py) in points:
-            put(cell, px + 1, py + 1, shade)
+def dist_to_segment(px, py, x0, y0, x1, y1):
+    vx = x1 - x0
+    vy = y1 - y0
+    length_sq = vx * vx + vy * vy
+    if length_sq == 0:
+        return ((px - x0) ** 2 + (py - y0) ** 2) ** 0.5
+    t = ((px - x0) * vx + (py - y0) * vy) / length_sq
+    t = max(0.0, min(1.0, t))
+    cx = x0 + t * vx
+    cy = y0 + t * vy
+    return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
 
 
-def draw_glyph(cell, active_branch):
-    """Y-fork glyph: stem plus three branches, the selected one drawn bright."""
-    # stem (bottom centre -> switch point)
-    draw_thick_line(cell, 7, 11, 7, 7, ACTIVE, ACTIVE_SHADE)
-    stems = [(7, 11), (8, 11), (7, 10), (8, 10), (7, 9), (8, 9), (7, 8), (8, 8)]
-    branches = {
-        "straight": [(7, 7), (7, 5), (7, 3)],
-        "left": [(6, 7), (5, 6), (4, 5), (3, 4)],
-        "right": [(8, 7), (9, 6), (10, 5), (11, 4)],
-    }
-    # dim branches first, then the active one on top
-    for name in ("left", "straight", "right"):
-        if name == active_branch:
+def draw_stroke(cell, x0, y0, x1, y1, core, edge, halo=None, radius=1.3, halo_radius=2.35):
+    """Thick line, optionally with a dark halo drawn behind the coloured core."""
+    min_x = max(0, int(min(x0, x1) - halo_radius - 2))
+    max_x = min(CELL - 1, int(max(x0, x1) + halo_radius + 2))
+    min_y = max(0, int(min(y0, y1) - halo_radius - 2))
+    max_y = min(CELL - 1, int(max(y0, y1) + halo_radius + 2))
+    pixels = []
+    for y in range(min_y, max_y + 1):
+        for x in range(min_x, max_x + 1):
+            d = dist_to_segment(x + 0.5, y + 0.5, x0, y0, x1, y1)
+            if d <= halo_radius:
+                pixels.append((x, y, d))
+    if halo is not None:
+        for x, y, d in pixels:
+            if d > radius:
+                put(cell, x, y, halo)
+    for x, y, d in pixels:
+        if d <= radius:
+            put(cell, x, y, core if d <= radius - 0.75 else edge)
+
+
+# Geometry (cell-local): stem from the bottom edge up to the junction.
+JUNCTION = (15.5, 19.0)
+STEM_BOTTOM = (15.5, 26.0)
+BRANCH_ENDS = {
+    "S": (15.5, 6.5),
+    "L": (8.5, 8.5),
+    "R": (22.5, 8.5),
+}
+BRUSH_RADIUS = 1.5
+
+
+def raster_glyph(branches, active):
+    """Rasterises the glyph into a mask: 0 = empty, 1 = inactive branch, 2 = active route."""
+    mask = [[0 for _ in range(CELL)] for _ in range(CELL)]
+
+    def stroke(x0, y0, x1, y1, value):
+        min_x = max(0, int(min(x0, x1) - BRUSH_RADIUS - 1))
+        max_x = min(CELL - 1, int(max(x0, x1) + BRUSH_RADIUS + 1))
+        min_y = max(0, int(min(y0, y1) - BRUSH_RADIUS - 1))
+        max_y = min(CELL - 1, int(max(y0, y1) + BRUSH_RADIUS + 1))
+        for y in range(min_y, max_y + 1):
+            for x in range(min_x, max_x + 1):
+                if dist_to_segment(x + 0.5, y + 0.5, x0, y0, x1, y1) <= BRUSH_RADIUS:
+                    mask[y][x] = value
+
+    # stem is always the active colour
+    stroke(STEM_BOTTOM[0], STEM_BOTTOM[1], JUNCTION[0], JUNCTION[1], 2)
+    # dimmed branches first, the active branch afterwards so it wins at the junction
+    for branch in ("L", "S", "R"):
+        if branch == active or branch not in branches:
             continue
-        pts = branches[name]
-        for i in range(len(pts) - 1):
-            draw_thick_line(cell, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], INACTIVE, INACTIVE_SHADE)
-    pts = branches[active_branch]
-    for i in range(len(pts) - 1):
-        draw_thick_line(cell, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], ACTIVE, ACTIVE_SHADE)
-    for (sx, sy) in stems:
-        put(cell, sx, sy, ACTIVE)
-    # restore the dark seam between the two stem halves
-    for sy in range(8, 12):
-        put(cell, 8, sy, ACTIVE_SHADE)
+        end = BRANCH_ENDS[branch]
+        stroke(JUNCTION[0], JUNCTION[1], end[0], end[1], 1)
+    end = BRANCH_ENDS[active]
+    stroke(JUNCTION[0], JUNCTION[1], end[0], end[1], 2)
+    return mask
+
+
+def draw_glyph(cell, branches, active):
+    mask = raster_glyph(branches, active)
+    # 1 px dark halo around the whole glyph silhouette for contrast on both badges
+    for y in range(CELL):
+        for x in range(CELL):
+            if mask[y][x] != 0:
+                continue
+            touching = False
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    ny, nx = y + oy, x + ox
+                    if 0 <= ny < CELL and 0 <= nx < CELL and mask[ny][nx] != 0:
+                        touching = True
+            if touching:
+                put(cell, x, y, GLYPH_HALO)
+    # glyph colours
+    for y in range(CELL):
+        for x in range(CELL):
+            value = mask[y][x]
+            if value == 2:
+                put(cell, x, y, ACTIVE)
+            elif value == 1:
+                put(cell, x, y, INACTIVE)
 
 
 def draw_lock_cell():
     cell = new_cell()
     body = hex_rgba("#ffd24a")
     body_dark = hex_rgba("#c9942a")
-    # shackle
-    for y in range(1, 7):
-        for x in range(4, 12):
-            if get(cell, x, y) != TRANSPARENT:
-                continue
-            outer = (x in (4, 11) and 3 <= y <= 7) or (y in (2, 3) and 5 <= x <= 10)
-            inner = (x in (6, 9) and 4 <= y <= 7) or (y == 4 and 6 <= x <= 9)
-            if outer and not inner:
-                put(cell, x, y, body)
-    # outline the shackle rim
-    for y in range(1, 7):
-        for x in range(3, 13):
-            if get(cell, x, y) != TRANSPARENT:
-                continue
+    # shackle: an arch drawn as two thick legs plus a top bar
+    draw_stroke(cell, 10.5, 13.5, 10.5, 8.0, body, body_dark, radius=1.8)
+    draw_stroke(cell, 21.5, 13.5, 21.5, 8.0, body, body_dark, radius=1.8)
+    draw_stroke(cell, 10.5, 8.0, 21.5, 8.0, body, body_dark, radius=1.8)
     # body
-    for y in range(6, 14):
-        for x in range(3, 13):
-            if x in (3, 12) or y in (6, 13):
+    for y in range(13, 28):
+        for x in range(6, 26):
+            if x in (6, 25) or y in (13, 27):
                 put(cell, x, y, OUTLINE)
-            elif y == 12 or x == 11:
+            elif y >= 25 or x >= 23:
                 put(cell, x, y, body_dark)
+            elif x == 9 and y == 15:
+                put(cell, x, y, hex_rgba("#fff0b0"))
             else:
                 put(cell, x, y, body)
     # key hole
-    put(cell, 7, 9, OUTLINE)
-    put(cell, 8, 9, OUTLINE)
-    put(cell, 7, 10, OUTLINE)
-    put(cell, 8, 10, OUTLINE)
-    put(cell, 7, 11, OUTLINE)
-    put(cell, 8, 11, OUTLINE)
+    for y in range(18, 21):
+        for x in range(14, 18):
+            put(cell, x, y, OUTLINE)
+    for y in range(21, 25):
+        for x in range(15, 17):
+            put(cell, x, y, OUTLINE)
     return cell
 
 
 def stamp(sheet, cell, col, row, scale=1):
-    for y in range(16):
-        for x in range(16):
+    for y in range(CELL):
+        for x in range(CELL):
             px = cell[y][x]
             if px[3] == 0:
                 continue
             for sy in range(scale):
                 for sx in range(scale):
-                    sheet[(row * 16 + y) * scale + sy][(col * 16 + x) * scale + sx] = px
-
-
-def rotate_cell(cell):
-    """90 degree clockwise rotation (unused helper kept for symmetry experiments)."""
-    out = new_cell()
-    for y in range(16):
-        for x in range(16):
-            out[x][15 - y] = cell[y][x]
-    return out
+                    sheet[(row * CELL + y) * scale + sy][(col * CELL + x) * scale + sx] = px
 
 
 def write_png(path, pixels):
@@ -213,9 +260,11 @@ def write_png(path, pixels):
         raw.append(0)
         for px in row:
             raw.extend(px)
+
     def chunk(tag, data):
         body = tag + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
     png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
@@ -225,28 +274,27 @@ def write_png(path, pixels):
         f.write(png)
 
 
+def glyph_cell(badge, branches, active):
+    cell = new_cell()
+    draw_badge(cell, PALETTES[badge])
+    draw_glyph(cell, branches, active)
+    return cell
+
+
 def build_atlas():
-    sheet = [[TRANSPARENT for _ in range(64)] for _ in range(64)]
-    for row, kind in enumerate(("andesite", "brass")):
-        palette = PALETTES[kind]
-        for col, branch in enumerate(("straight", "left", "right")):
-            cell = new_cell()
-            draw_badge(cell, palette)
-            draw_glyph(cell, branch)
-            stamp(sheet, cell, col, row)
-    lock = draw_lock_cell()
-    stamp(sheet, lock, 3, 0)
+    sheet = [[TRANSPARENT for _ in range(SHEET)] for _ in range(SHEET)]
+    for row, badge in enumerate(("andesite", "brass")):
+        for col, (branches, active) in enumerate(GLYPHS):
+            stamp(sheet, glyph_cell(badge, branches, active), col, row)
+    stamp(sheet, draw_lock_cell(), LOCK_COLUMN, 0)
     return sheet
 
 
 def build_logo():
-    """128x128 logo: brass switch icon (right route) on a dark rounded square."""
-    cell = new_cell()
-    draw_badge(cell, PALETTES["brass"])
-    draw_glyph(cell, "right")
+    """128x128 logo: brass 3-way switch (straight active) on a dark rounded square."""
+    cell = glyph_cell("brass", "SLR", "S")
     size = 128
     sheet = [[hex_rgba("#232a2f") for _ in range(size)] for _ in range(size)]
-    # rounded corners
     radius = 18
     for y in range(size):
         for x in range(size):
@@ -256,10 +304,10 @@ def build_logo():
                 sheet[y][x] = TRANSPARENT
             elif x < 3 or y < 3 or x >= size - 3 or y >= size - 3:
                 sheet[y][x] = hex_rgba("#3e4a52")
-    scale = 6
-    offset = (size - 16 * scale) // 2
-    for y in range(16):
-        for x in range(16):
+    scale = 3
+    offset = (size - CELL * scale) // 2
+    for y in range(CELL):
+        for x in range(CELL):
             px = cell[y][x]
             if px[3] == 0:
                 continue
@@ -270,19 +318,24 @@ def build_logo():
 
 
 def build_preview(atlas):
-    scale = 8
-    w = 64 * scale
+    """2x upscaled view of the used cells (10 columns x 2 rows)."""
+    scale = 2
+    cols, rows = 10, 2
     pad = 16
-    bg = hex_rgba("#3b4348")
-    sheet = [[bg for _ in range(w + pad * 2)] for _ in range(w + pad * 2)]
-    for y in range(64):
-        for x in range(64):
-            px = atlas[y][x]
-            if px[3] == 0:
-                continue
-            for sy in range(scale):
-                for sx in range(scale):
-                    sheet[pad + y * scale + sy][pad + x * scale + sx] = px
+    w = cols * CELL * scale + pad * 2
+    h = rows * CELL * scale + pad * 2
+    bg = hex_rgba("#39424a")
+    sheet = [[bg for _ in range(w)] for _ in range(h)]
+    for row in range(rows):
+        for col in range(cols):
+            for y in range(CELL):
+                for x in range(CELL):
+                    px = atlas[row * CELL + y][col * CELL + x]
+                    if px[3] == 0:
+                        continue
+                    for sy in range(scale):
+                        for sx in range(scale):
+                            sheet[pad + (row * CELL + y) * scale + sy][pad + (col * CELL + x) * scale + sx] = px
     return sheet
 
 

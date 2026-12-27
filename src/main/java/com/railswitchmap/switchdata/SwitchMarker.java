@@ -21,6 +21,10 @@ public final class SwitchMarker {
     public volatile boolean brass;
     /** Currently selected route. */
     public volatile SwitchDirection direction = SwitchDirection.STRAIGHT;
+    /** Which exits the switch actually has (from the track graph). */
+    public volatile boolean exitStraight = true;
+    public volatile boolean exitLeft = true;
+    public volatile boolean exitRight = true;
     /** True while the switch is locked by a redstone signal. */
     public volatile boolean locked;
     /** True while the switch is inside a chunk loaded on the client (state is live). */
@@ -41,5 +45,40 @@ public final class SwitchMarker {
 
     public String dimensionId() {
         return this.dimension.location().toString();
+    }
+
+    public boolean hasExit(SwitchDirection direction) {
+        return switch (direction) {
+            case STRAIGHT -> this.exitStraight;
+            case LEFT -> this.exitLeft;
+            case RIGHT -> this.exitRight;
+        };
+    }
+
+    /** Compact encoding of the available exits, e.g. {@code "SLR"} or {@code "LR"}. */
+    public String exitsKey() {
+        StringBuilder builder = new StringBuilder(3);
+        if (this.exitStraight) {
+            builder.append('S');
+        }
+        if (this.exitLeft) {
+            builder.append('L');
+        }
+        if (this.exitRight) {
+            builder.append('R');
+        }
+        return builder.length() == 0 ? "SLR" : builder.toString();
+    }
+
+    public void setExitsFromKey(String key) {
+        if (key == null || key.isEmpty()) {
+            this.exitStraight = true;
+            this.exitLeft = true;
+            this.exitRight = true;
+            return;
+        }
+        this.exitStraight = key.indexOf('S') >= 0;
+        this.exitLeft = key.indexOf('L') >= 0;
+        this.exitRight = key.indexOf('R') >= 0;
     }
 }

@@ -8,6 +8,7 @@ import com.railswitchmap.RailSwitchConfig;
 import com.railswitchmap.RailSwitchMap;
 import com.railswitchmap.switchdata.SwitchDirection;
 import com.railswitchmap.switchdata.SwitchMarker;
+import com.railwayteam.railways.content.switches.TrackSwitch;
 import com.railwayteam.railways.content.switches.TrackSwitchBlock;
 import com.railwayteam.railways.content.switches.TrackSwitchBlockEntity;
 import java.io.Reader;
@@ -261,6 +262,18 @@ public final class SwitchStore {
             marker.locked = locked;
             changed = true;
         }
+        TrackSwitch trackSwitch = switchEntity.getSwitch();
+        if (trackSwitch != null) {
+            boolean exitStraight = trackSwitch.hasStraightExit();
+            boolean exitLeft = trackSwitch.hasLeftExit();
+            boolean exitRight = trackSwitch.hasRightExit();
+            if (marker.exitStraight != exitStraight || marker.exitLeft != exitLeft || marker.exitRight != exitRight) {
+                marker.exitStraight = exitStraight;
+                marker.exitLeft = exitLeft;
+                marker.exitRight = exitRight;
+                changed = true;
+            }
+        }
         if (now >= marker.optimisticUntil) {
             marker.optimisticUntil = 0L;
             if (marker.direction != direction) {
@@ -313,6 +326,7 @@ public final class SwitchStore {
                     json.addProperty("brass", marker.brass);
                     json.addProperty("direction", marker.direction.key());
                     json.addProperty("locked", marker.locked);
+                    json.addProperty("exits", marker.exitsKey());
                     json.addProperty("lastSeen", marker.lastSeen);
                     switches.add(json);
                 }
@@ -372,6 +386,7 @@ public final class SwitchStore {
                 marker.brass = bool(json, "brass", false);
                 marker.direction = SwitchDirection.fromKey(string(json, "direction", "straight"));
                 marker.locked = bool(json, "locked", false);
+                marker.setExitsFromKey(string(json, "exits", "SLR"));
                 marker.lastSeen = longValue(json, "lastSeen", 0L);
                 marker.loaded = false;
                 markers.put(pos, marker);

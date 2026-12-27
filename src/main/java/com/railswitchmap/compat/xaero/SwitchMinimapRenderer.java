@@ -77,11 +77,11 @@ public final class SwitchMinimapRenderer extends MinimapElementRenderer<SwitchMa
         int textureId = Minecraft.getInstance().getTextureManager().getTexture(XaeroIcons.ATLAS).getId();
 
         // optionalScale maps the minimap's pre-scaled pose back to GUI pixels.
-        float scale = optionalScale * RailSwitchConfig.CLIENT.iconScale.get().floatValue();
+        float scale = optionalScale * RailSwitchConfig.CLIENT.iconScale.get().floatValue() * XaeroIcons.MINIMAP_SCALE;
         if (highlighted) {
-            scale *= 1.2F;
+            scale *= 1.15F;
         }
-        int size = Math.max(4, Math.round(XaeroIcons.CELL * scale));
+        int size = Math.max(6, Math.round(XaeroIcons.CELL * scale));
         float half = size / 2.0F;
 
         PoseStack poseStack = guiGraphics.pose();
@@ -92,7 +92,7 @@ public final class SwitchMinimapRenderer extends MinimapElementRenderer<SwitchMa
         VertexConsumer buffer = renderer.begin(textureId);
         drawCell(buffer, matrix, -half, -half, XaeroIcons.iconU(element), XaeroIcons.iconV(element), size);
         if (element.locked) {
-            int lockSize = Math.max(4, Math.round(size * 0.62F));
+            int lockSize = Math.max(5, size / 2);
             drawCell(buffer, matrix, half - lockSize + 1.0F, half - lockSize + 1.0F,
                     XaeroIcons.LOCK_U, XaeroIcons.LOCK_V, lockSize);
         }

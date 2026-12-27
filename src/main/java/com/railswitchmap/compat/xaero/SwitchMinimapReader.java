@@ -32,7 +32,8 @@ public final class SwitchMinimapReader extends MinimapElementReader<SwitchMarker
     }
 
     private static int halfBox() {
-        return (int) Math.ceil(8.0 * RailSwitchConfig.CLIENT.iconScale.get()) + 2;
+        double size = XaeroIcons.CELL * XaeroIcons.MINIMAP_SCALE * RailSwitchConfig.CLIENT.iconScale.get();
+        return (int) Math.ceil(size / 2.0) + 2;
     }
 
     @Override

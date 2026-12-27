@@ -4,6 +4,7 @@
   "railswitchmap.direction.right": "Right",
 
   "railswitchmap.menu.status": "Current route: %s",
+  "railswitchmap.menu.exits": "Exits: %s",
   "railswitchmap.menu.locked_suffix": " (locked)",
   "railswitchmap.menu.cycle_right": "Switch right (Left click)",
   "railswitchmap.menu.cycle_left": "Switch left (Shift + Left click)",
@@ -32,7 +33,7 @@
   "railswitchmap.configuration.showRemembered": "Show unloaded switches",
   "railswitchmap.configuration.showRemembered.tooltip": "Keep showing switches in chunks that are not loaded, using their last known state.",
   "railswitchmap.configuration.iconScale": "Icon scale",
-  "railswitchmap.configuration.iconScale.tooltip": "Scale of the switch icons (1.0 = 16x16 GUI pixels).",
+  "railswitchmap.configuration.iconScale.tooltip": "Scale of the switch icons (1.0 = 32x32 GUI pixels on the world map, 20x20 on the minimap).",
   "railswitchmap.configuration.allowToggling": "Allow map toggling",
   "railswitchmap.configuration.allowToggling.tooltip": "Allow players to switch track switches from the map.",
   "railswitchmap.configuration.maxToggleDistance": "Maximum toggle distance",

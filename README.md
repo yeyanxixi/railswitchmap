@@ -16,12 +16,14 @@
 
 ### 地图图标
 
+图标为 32×32 像素的画圆徽章（世界地图 32 GUI 像素、小地图 20 GUI 像素），形状与游戏内转辙器 HUD 图标对应：
+
 | 外观 | 含义 |
 | --- | --- |
-| 灰色圆形徽章 | 安山岩转辙器（手动） |
-| 金色圆形徽章 | 黄铜转辙器（自动） |
-| 白色高亮的岔道 | 当前开通的方向（直行 / 向左 / 向右） |
-| 暗色岔道 | 未开通的方向 |
+| 灰色徽章 | 安山岩转辙器（手动） |
+| 金色徽章 | 黄铜转辙器（自动） |
+| 白色高亮的岔道 | 当前开通的方向；暗灰色岔道表示该转辙器具有、但当前未开通的岔道 |
+| 只画两条岔道 | 双型岔道（左右）/ 双向岔道（左直、右直）——和官方遮盖模型一致，没有的岔道不会画出来 |
 | 右下角小锁 | 被红石信号锁定（此时无法切换） |
 
 - **世界地图**：显示当前维度里所有 *已发现* 的转辙器。离开后区块卸载，图标仍以最后已知状态保留
@@ -36,8 +38,10 @@
   - `左键` 点击图标 → 向右切换（等价于游戏内右键转辙器）
   - `Shift + 左键` 点击图标 → 向左切换（等价于游戏内潜行 + 右键）
   - `右键` 点击图标 → Xaero 原生菜单：
-    - `向右切换（左键）` / `向左切换（Shift+左键）` / `切换到直行` / `切换到向左` / `切换到向右`
-    - 被锁定时切换项会置灰
+    - 顶部显示转辙器名称、当前方向、可用岔道（例如“可用岔道：直行 / 向左”）
+    - `向右切换（左键）` / `向左切换（Shift+左键）`：与原版右键 / 潜行+右键一样在可用岔道间循环
+    - `切换到直行` / `切换到向左` / `切换到向右`：直达某个方向；**转辙器没有的方向会置灰不可点**
+    - 被红石锁定时所有切换项都会置灰
 - 切换结果会在动作栏给出提示（成功方向 / 被锁定 / 没有该岔道 / 距离过远 / 权限不足 / 未找到等）。
 - 服务端逻辑与游戏内右键完全一致：直接调用汽鸣铁道自身的状态机
   （`SwitchState#nextStateFor`、`TrackSwitch#setSwitchState`、`TrackSwitch#trySetSwitchState`），
@@ -87,7 +91,7 @@ Xaero 地图模组一起加载即可。
 | `showOnWorldMap` | `true` | 在世界地图显示转辙器图标 |
 | `showOnMinimap` | `true` | 在小地图显示转辙器图标 |
 | `showRemembered` | `true` | 区块卸载后仍显示已发现的转辙器（最后已知状态） |
-| `iconScale` | `1.0` | 图标缩放（1.0 = 16×16 GUI 像素），范围 0.5 – 2.0 |
+| `iconScale` | `1.0` | 图标缩放（1.0 = 世界地图 32×32、小地图 20×20 GUI 像素），范围 0.5 – 3.0 |
 
 **服务端 `[toggling]`**
 
@@ -147,7 +151,7 @@ Xaero 地图模组一起加载即可。
 ## 工作原理（给想改代码的人）
 
 - `com.railswitchmap.client.SwitchStore`：客户端每 10 tick 扫描一次玩家周围已加载区块中的
-  `TrackSwitchBlockEntity`，把状态（朝向、类型、`SwitchState`、红石锁定）镜像到 `SwitchMarker`；
+  `TrackSwitchBlockEntity`，把状态（朝向、类型、`SwitchState`、红石锁定、`TrackSwitch` 的可用岔道）镜像到 `SwitchMarker`；
   区块卸载后保留为“记忆条目”，并按世界写入 `railswitchmap/cache/<world>.json`。
 - `com.railswitchmap.network`：`toggle_switch`（客户端→服务端，动作：向右循环 / 向左循环 /
   直行 / 向左 / 向右）与 `toggle_switch_result`（服务端→客户端，结果状态 + 新方向）。
@@ -158,8 +162,8 @@ Xaero 地图模组一起加载即可。
     `RightClickOption`。
   - 小地图：实现 `MinimapElementRenderer` 等接口，注册到
     `HudMod.INSTANCE.getMinimap().getOverMapRendererHandler()`。
-  - 图标：64×64 图集 `assets/railswitchmap/textures/gui/switch_icons.png`（由
-    `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
+  - 图标：512×512 图集 `assets/railswitchmap/textures/gui/switch_icons.png`，32×32 格子，含 4 种岔道形状 ×
+    当前方向（共 9 个字形）× 安山岩/黄铜两种徽章 + 锁定小锁（由 `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
 - `com.railswitchmap.mixin.GuiMapLeftClickMixin`：Xaero 的元素 API 只把右键事件派发给元素，
   左键点击切换因此通过一个极小的 `@Inject`（注入 `GuiMap#mapClicked` 的 HEAD，仅处理左键）
   实现；当未安装世界地图时，mixin 插件 `RailSwitchMapMixinPlugin` 会跳过应用。

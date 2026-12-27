@@ -104,11 +104,11 @@ public final class SwitchWorldRenderer extends MapElementRenderer<SwitchMarker, 
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         int textureId = textureManager.getTexture(XaeroIcons.ATLAS).getId();
 
-        float scale = RailSwitchConfig.CLIENT.iconScale.get().floatValue();
+        float scale = RailSwitchConfig.CLIENT.iconScale.get().floatValue() * XaeroIcons.WORLD_SCALE;
         if (hovered) {
-            scale *= 1.2F;
+            scale *= 1.15F;
         }
-        int size = Math.max(4, Math.round(XaeroIcons.CELL * scale));
+        int size = Math.max(8, Math.round(XaeroIcons.CELL * scale));
         float half = size / 2.0F;
 
         PoseStack poseStack = guiGraphics.pose();
@@ -121,9 +121,9 @@ public final class SwitchWorldRenderer extends MapElementRenderer<SwitchMarker, 
                 1.0F, 1.0F, 1.0F, 1.0F, XaeroIcons.SHEET, XaeroIcons.SHEET, textureId);
 
         if (element.locked) {
-            int lockSize = Math.max(4, Math.round(size * 0.62F));
+            int lockSize = Math.max(6, size / 2);
             MapRenderHelper.blitIntoMultiTextureRenderer(matrix, renderer,
-                    half - lockSize + 1.0F, half - lockSize + 1.0F,
+                    half - lockSize + 2.0F, half - lockSize + 2.0F,
                     XaeroIcons.LOCK_U, XaeroIcons.LOCK_V, lockSize, lockSize,
                     1.0F, 1.0F, 1.0F, 1.0F, XaeroIcons.SHEET, XaeroIcons.SHEET, textureId);
         }
