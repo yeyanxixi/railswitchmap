@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
  * Columns 0-8 hold the switch glyphs, mirroring the in-game track switch overlay: the four
  * switch shapes (3-way, left/right, left/straight, right/straight) with the active route drawn
  * bright and the unused branches dimmed. Rows 0-1 are andesite (manual) and brass (automatic)
- * badges, and cell (column 9, row 0) is the padlock shown on locked switches.</p>
+ * badges, rows 2-3 are the same badges greyed out for redstone-locked switches, and cell
+ * (column 9, row 0) is the padlock drawn in the bottom-right corner of locked switches.</p>
  */
 public final class XaeroIcons {
     public static final ResourceLocation ATLAS =
@@ -70,7 +71,8 @@ public final class XaeroIcons {
     }
 
     public static int iconV(SwitchMarker marker) {
-        return (marker.brass ? 1 : 0) * CELL;
+        int row = (marker.brass ? 1 : 0) + (marker.locked ? 2 : 0);
+        return row * CELL;
     }
 
     public static String displayName(SwitchMarker marker) {

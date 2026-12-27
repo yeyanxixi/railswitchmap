@@ -20,6 +20,8 @@ The atlas is a 512x512 sheet of 32x32 cells (pure standard library, no Pillow):
   column 9 : padlock overlay shown on switches locked by redstone
   row 0    : andesite (manual) switch badge
   row 1    : brass (automatic) switch badge
+  row 2    : andesite badge, greyed out (redstone locked)
+  row 3    : brass badge, greyed out (redstone locked)
 
 The four switch shapes mirror the in-game track switch overlay (3-way, left/right,
 left/straight, right/straight); the active route is drawn bright and the unused
@@ -281,11 +283,34 @@ def glyph_cell(badge, branches, active):
     return cell
 
 
+def greyed(cell, factor=0.74):
+    """Desaturates and dims a cell for the redstone-locked state."""
+    out = new_cell()
+    for y in range(CELL):
+        for x in range(CELL):
+            r, g, b, a = cell[y][x]
+            if a == 0:
+                continue
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            # keep a hint of the original hue so the active route still stands out
+            r2 = int(round((lum * 0.88 + r * 0.12) * factor))
+            g2 = int(round((lum * 0.88 + g * 0.12) * factor))
+            b2 = int(round((lum * 0.88 + b * 0.12) * factor))
+            out[y][x] = (min(255, r2), min(255, g2), min(255, b2), a)
+    return out
+
+
 def build_atlas():
     sheet = [[TRANSPARENT for _ in range(SHEET)] for _ in range(SHEET)]
-    for row, badge in enumerate(("andesite", "brass")):
+    rows = ("andesite", "brass", "andesite_locked", "brass_locked")
+    for row, kind in enumerate(rows):
+        locked = kind.endswith("_locked")
+        badge = kind[:-len("_locked")] if locked else kind
         for col, (branches, active) in enumerate(GLYPHS):
-            stamp(sheet, glyph_cell(badge, branches, active), col, row)
+            cell = glyph_cell(badge, branches, active)
+            if locked:
+                cell = greyed(cell)
+            stamp(sheet, cell, col, row)
     stamp(sheet, draw_lock_cell(), LOCK_COLUMN, 0)
     return sheet
 
@@ -318,9 +343,9 @@ def build_logo():
 
 
 def build_preview(atlas):
-    """2x upscaled view of the used cells (10 columns x 2 rows)."""
+    """2x upscaled view of the used cells (10 columns x 4 rows)."""
     scale = 2
-    cols, rows = 10, 2
+    cols, rows = 10, 4
     pad = 16
     w = cols * CELL * scale + pad * 2
     h = rows * CELL * scale + pad * 2

@@ -24,7 +24,7 @@
 | 金色徽章 | 黄铜转辙器（自动） |
 | 白色高亮的岔道 | 当前开通的方向；暗灰色岔道表示该转辙器具有、但当前未开通的岔道 |
 | 只画两条岔道 | 双型岔道（左右）/ 双向岔道（左直、右直）——和官方遮盖模型一致，没有的岔道不会画出来 |
-| 右下角小锁 | 被红石信号锁定（此时无法切换） |
+| 整体变灰 + 右下角小锁 | 被红石信号锁定（此时无法切换）；变灰的图标仍保留当前方向，只是去色压暗 |
 
 - **世界地图**：显示当前维度里所有 *已发现* 的转辙器。离开后区块卸载，图标仍以最后已知状态保留
   （可在客户端配置里关闭 `showRemembered`），重新靠近时自动刷新为实际状态。
@@ -163,7 +163,8 @@ Xaero 地图模组一起加载即可。
   - 小地图：实现 `MinimapElementRenderer` 等接口，注册到
     `HudMod.INSTANCE.getMinimap().getOverMapRendererHandler()`。
   - 图标：512×512 图集 `assets/railswitchmap/textures/gui/switch_icons.png`，32×32 格子，含 4 种岔道形状 ×
-    当前方向（共 9 个字形）× 安山岩/黄铜两种徽章 + 锁定小锁（由 `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
+    当前方向（共 9 个字形）× 安山岩/黄铜两种徽章，以及对应的两组去色锁定版 + 锁定小锁（由
+    `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
 - `com.railswitchmap.mixin.GuiMapLeftClickMixin`：Xaero 的元素 API 只把右键事件派发给元素，
   左键点击切换因此通过一个极小的 `@Inject`（注入 `GuiMap#mapClicked` 的 HEAD，仅处理左键）
   实现；当未安装世界地图时，mixin 插件 `RailSwitchMapMixinPlugin` 会跳过应用。
