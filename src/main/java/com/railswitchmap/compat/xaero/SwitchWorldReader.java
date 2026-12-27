@@ -50,7 +50,7 @@ public final class SwitchWorldReader extends MapElementReader<SwitchMarker, Swit
 
     private static int halfBox() {
         double size = XaeroIcons.CELL * RailSwitchConfig.CLIENT.iconScale.get() * XaeroIcons.WORLD_SCALE;
-        return (int) Math.ceil(size / 2.0) + 3;
+        return (int) Math.ceil(size * 0.575) + 4;
     }
 
     @Override

@@ -116,15 +116,18 @@ public final class SwitchWorldRenderer extends MapElementRenderer<SwitchMarker, 
         poseStack.translate(partialX, partialY, optionalDepth + 0.02);
         Matrix4f matrix = poseStack.last().pose();
 
+        // width/height = destination size in pixels, tW/tH = sampled region in texels (exactly one cell).
         MapRenderHelper.blitIntoMultiTextureRenderer(matrix, renderer,
                 -half, -half, XaeroIcons.iconU(element), XaeroIcons.iconV(element), size, size,
+                XaeroIcons.CELL, XaeroIcons.CELL,
                 1.0F, 1.0F, 1.0F, 1.0F, XaeroIcons.SHEET, XaeroIcons.SHEET, textureId);
 
         if (element.locked) {
-            int lockSize = Math.max(6, size / 2);
+            int lockSize = Math.max(8, size / 2);
             MapRenderHelper.blitIntoMultiTextureRenderer(matrix, renderer,
-                    half - lockSize + 2.0F, half - lockSize + 2.0F,
+                    half - lockSize + 3.0F, half - lockSize + 3.0F,
                     XaeroIcons.LOCK_U, XaeroIcons.LOCK_V, lockSize, lockSize,
+                    XaeroIcons.CELL, XaeroIcons.CELL,
                     1.0F, 1.0F, 1.0F, 1.0F, XaeroIcons.SHEET, XaeroIcons.SHEET, textureId);
         }
 

@@ -48,7 +48,7 @@ public final class RailSwitchConfig {
                     .comment("Keep showing switches whose chunks are not loaded, using their last known state.")
                     .define("showRemembered", true);
             iconScale = builder
-                    .comment("Scale of the switch icons. 1.0 = 32x32 GUI pixels on the world map (20x20 on the minimap).")
+                    .comment("Scale of the switch icons. 1.0 = 48x48 GUI pixels on the world map (24x24 on the minimap).")
                     .defineInRange("iconScale", 1.0, 0.5, 3.0);
             builder.pop();
         }

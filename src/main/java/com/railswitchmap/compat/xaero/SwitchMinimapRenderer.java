@@ -102,7 +102,9 @@ public final class SwitchMinimapRenderer extends MinimapElementRenderer<SwitchMa
     }
 
     private static void drawCell(VertexConsumer buffer, Matrix4f matrix, float x, float y, int u, int v, int size) {
-        RenderBufferUtil.addTexturedColoredRect(matrix, buffer, x, y, u, v, size, size, size, size,
+        // w/h = destination size in pixels, tw/th = sampled region in texels (exactly one cell).
+        RenderBufferUtil.addTexturedColoredRect(matrix, buffer, x, y, u, v, size, size,
+                XaeroIcons.CELL, XaeroIcons.CELL,
                 1.0F, 1.0F, 1.0F, 1.0F, (float) XaeroIcons.SHEET);
     }
 }

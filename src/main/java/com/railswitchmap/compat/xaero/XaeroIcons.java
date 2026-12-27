@@ -24,10 +24,10 @@ public final class XaeroIcons {
     public static final int LOCK_U = LOCK_COLUMN * CELL;
     public static final int LOCK_V = 0;
 
-    /** Icon size on the world map at {@code iconScale = 1.0} (in GUI pixels). */
-    public static final float WORLD_SCALE = 1.0F;
-    /** Icon size on the minimap at {@code iconScale = 1.0}, relative to the world map size. */
-    public static final float MINIMAP_SCALE = 0.625F;
+    /** Icon size on the world map at {@code iconScale = 1.0}: 32 px cell * 1.5 = 48 GUI pixels. */
+    public static final float WORLD_SCALE = 1.5F;
+    /** Icon size on the minimap at {@code iconScale = 1.0}: 32 px cell * 0.75 = 24 GUI pixels. */
+    public static final float MINIMAP_SCALE = 0.75F;
 
     private XaeroIcons() {
     }
