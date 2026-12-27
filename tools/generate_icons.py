@@ -5,7 +5,7 @@ Outputs (relative to the project root):
   src/main/resources/assets/railswitchmap/textures/gui/switch_icons.png   512x512 atlas
 Pass --preview to additionally write build/icon_preview.png (2x upscaled atlas).
 
-The mod logo (`icon.png`) is drawn separately by tools/generate_logo.py.
+The mod logo (`src/main/resources/icon.png`) is the author's own artwork.
 
 The atlas is a 512x512 sheet of 32x32 cells (pure standard library, no Pillow):
 
