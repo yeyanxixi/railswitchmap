@@ -175,9 +175,9 @@ git push -u origin main
   - 图标：512×512 图集 `assets/railswitchmap/textures/gui/switch_icons.png`，32×32 格子，含 4 种岔道形状 ×
     当前方向（共 9 个字形）× 安山岩/黄铜两种徽章，以及对应的两组去色锁定版 + 锁定小锁（由
     `tools/generate_icons.py` 生成，纯标准库，无需 Pillow）。
-- `tools/generate_logo.py`：用 Pillow 绘制模组图标 `src/main/resources/icon.png`（256×256），
-  创意 = 机械动力的安山岩机壳 + 黄铜齿轮底座、汽鸣铁道的道岔线路（白色为当前开通方向、灰色为未开通岔道）、
-  Xaero 世界地图的地形网格与红色路径点图钉。
+- `tools/generate_logo.py`：用 Pillow 绘制模组图标 `src/main/resources/icon.png`（256×256）——
+  沿用机械动力官方图标同款的蓝底网格圆徽章与白色描边贴纸风，中央是一段等距视角的铁道道岔
+  （木枕 + 钢轨 + 左右岔道，汽鸣铁道），直行线路上立着红色路径点图钉（Xaero），钉心是一枚黄铜小齿轮。
 - `com.railswitchmap.mixin.GuiMapLeftClickMixin`：Xaero 的元素 API 只把右键事件派发给元素，
   左键点击切换因此通过一个极小的 `@Inject`（注入 `GuiMap#mapClicked` 的 HEAD，仅处理左键）
   实现；当未安装世界地图时，mixin 插件 `RailSwitchMapMixinPlugin` 会跳过应用。
