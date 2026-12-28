@@ -38,7 +38,8 @@ RailSwitch Map 是一个面向 **Minecraft 1.21.1 / NeoForge** 的轻量客户�
 - 只在 **世界地图** 上显示（不会出现在 Xaero 小地图的 HUD 上）：显示当前维度里所有 *已发现* 的转辙器。
   离开后区块卸载，图标仍以最后已知状态保留（可在客户端配置里关闭 `showRemembered`），
   重新靠近时自动刷新为实际状态。
-- 未安装 Xaero 世界地图时模组不会崩溃，只是没有地图显示。
+- 本模组的地图显示与交互完全建立在 **Xaero's World Map** 之上，它是必需前置（版本 1.47.0+），
+  未安装时游戏会直接提示缺少依赖，而不是在不显示地图的情况下静默运行。
 
 ### 地图上切换方向
 
@@ -179,7 +180,7 @@ git push -u origin main
   等距视角的汽鸣铁道转辙器模型渲染。
 - `com.railswitchmap.mixin.GuiMapLeftClickMixin`：Xaero 的元素 API 只把右键事件派发给元素，
   左键点击切换因此通过一个极小的 `@Inject`（注入 `GuiMap#mapClicked` 的 HEAD，仅处理左键）
-  实现；当未安装世界地图时，mixin 插件 `RailSwitchMapMixinPlugin` 会跳过应用。
+  实现；mixin 插件 `RailSwitchMapMixinPlugin` 在目标类不存在时会安全跳过，避免加载期崩溃。
 
 ## 已知限制
 
@@ -191,7 +192,7 @@ git push -u origin main
 ## 致谢
 
 - [Create](https://github.com/Creators-of-Create/Create) 与 [Create: Steam 'n' Rails](https://github.com/Layers-of-Railways/Railway)：转辙器方块、模型与状态机；
-- [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map)：地图元素 API 与界面；
+- [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map)：地图元素 API 与界面（必需前置）；
 - 以及所有在 GitHub 上提交 Issue、反馈建议的玩家。
 
 ## 许可
